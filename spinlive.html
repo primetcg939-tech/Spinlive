@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpinLive</title>
+<style>
+
+body {
+
+  background:#101020;
+
+  color:white;
+
+  font-family:Arial,sans-serif;
+
+  text-align:center;
+
+  padding:20px;
+
+}
+
+h1 {color:#a98aff;font-size:42px}
+
+.card {
+
+  background:#20203c;
+
+  padding:25px;
+
+  margin:20px auto;
+
+  max-width:650px;
+
+  border-radius:18px;
+
+}
+
+canvas {max-width:100%;height:auto}
+
+textarea {
+
+  width:90%;
+
+  padding:12px;
+
+  background:#30304b;
+
+  color:white;
+
+  border-radius:8px;
+
+}
+
+button {
+
+  background:#8155ed;
+
+  color:white;
+
+  border:0;
+
+  padding:14px 22px;
+
+  border-radius:10px;
+
+  cursor:pointer;
+
+  font-size:16px;
+
+}
+
+#result {color:#c4a8ff;font-size:25px;margin:20px}
+</style>
+</head>
+<body>
+<h1>🎡 SpinLive</h1>
+<p>La roue officielle de tes lives !</p>
+<div class="card">
+<h2>🎯 Ma roue</h2>
+<p>Écris un choix par ligne :</p>
+<textarea id="items" rows="6">Carte Pokémon
+
+Surprise
+
+Défi gaming
+
+Prix mystère
+
+Rejouer
+
+Choix du jeu</textarea>
+<br><br>
+<div style="font-size:35px">▼</div>
+<canvas id="wheel" width="500" height="500"></canvas>
+<br><br>
+<button id="spinButton" onclick="spin()">🎡 FAIRE TOURNER</button>
+<div id="result">Bonne chance !</div>
+</div>
+<script>
+
+const canvas = document.getElementById("wheel");
+
+const ctx = canvas.getContext("2d");
+
+const input = document.getElementById("items");
+
+let rotation = 0;
+
+let spinning = false;
+
+const colors = ["#ff5252","#ffb52e","#35c9a5","#438cff","#a56bff","#ed65bd"];
+
+function choices() {
+
+  return input.value.split("\n").map(x=>x.trim()).filter(Boolean);
+
+}
+
+function drawWheel() {
+
+  const list = choices();
+
+  ctx.clearRect(0,0,500,500);
+
+  if (!list.length) {
+
+    ctx.fillStyle="white";
+
+    ctx.font="22px Arial";
+
+    ctx.fillText("Ajoute des choix",165,250);
+
+    return;
+
+  }
+
+  const arc = Math.PI*2/list.length;
+
+  list.forEach((item,i)=>{
+
+    const start = rotation+i*arc-Math.PI/2;
+
+    ctx.beginPath();
+
+    ctx.moveTo(250,250);
+
+    ctx.arc(250,250,235,start,start+arc);
+
+    ctx.closePath();
+
+    ctx.fillStyle=colors[i%colors.length];
+
+    ctx.fill();
+
+    ctx.strokeStyle="white";
+
+    ctx.lineWidth=3;
+
+    ctx.stroke();
+
+    ctx.save();
+
+    ctx.translate(250,250);
+
+    ctx.rotate(start+arc/2);
+
+    ctx.fillStyle="white";
+
+    ctx.font="bold 17px Arial";
+
+    ctx.textAlign="right";
+
+    ctx.fillText(item,210,6);
+
+    ctx.restore();
+
+  });
+
+  ctx.beginPath();
+
+  ctx.arc(250,250,38,0,Math.PI*2);
+
+  ctx.fillStyle="#20203c";
+
+  ctx.fill();
+
+  ctx.strokeStyle="white";
+
+  ctx.lineWidth=4;
+
+  ctx.stroke();
+
+}
+
+input.addEventListener("input",drawWheel);
+
+function spin() {
+
+  const list=choices();
+
+  if (!list.length || spinning) return;
+
+  spinning=true;
+
+  document.getElementById("spinButton").disabled=true;
+
+  document.getElementById("result").textContent="La roue tourne...";
+
+  const winner=Math.floor(Math.random()*list.length);
+
+  const arc=2*Math.PI/list.length;
+
+  const target=2*Math.PI*6+(2*Math.PI-(winner+0.5)*arc);
+
+  const start=rotation;
+
+  const distance=target;
+
+  const duration=5000;
+
+  const began=performance.now();
+
+  function animate(now) {
+
+    const progress=Math.min((now-began)/duration,1);
+
+    const ease=1-Math.pow(1-progress,4);
+
+    rotation=start+distance*ease;
+
+    drawWheel();
+
+    if(progress<1) {
+
+      requestAnimationFrame(animate);
+
+    } else {
+
+      rotation=rotation%(2*Math.PI);
+
+      drawWheel();
+
+      document.getElementById("result").textContent="🎉 Résultat : "+list[winner];
+
+      spinning=false;
+
+      document.getElementById("spinButton").disabled=false;
+
+    }
+
+  }
+
+  requestAnimationFrame(animate);
+
+}
+
+drawWheel();
+</script>
+</body>
+</html>
+ 
